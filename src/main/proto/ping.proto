@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package ping;
+
+option java_multiple_files = true;
+
+service Ping {
+  rpc Ping (Request) returns (Pong) {}
+}
+
+enum Session {
+  FRESH = 0;
+  RESUME = 1;
+}
+
+message Request {
+  string user = 1;
+  Session session = 2;
+}
+
+message Pong {
+  string message = 1;
+  uint64 count = 2;
+}

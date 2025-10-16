@@ -1,0 +1,5 @@
+rootProject.name = "grpc-kotlin-ping"
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
+}

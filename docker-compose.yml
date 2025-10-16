@@ -1,0 +1,26 @@
+x-common-env: &grpc_env
+  GRPC_PORT: 50051
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: ./docker/server/Dockerfile
+    command: sh -c "./build/install/grpc-kotlin-ping/bin/Server"
+    working_dir: /app
+    environment:
+      <<: *grpc_env
+
+  client:
+    build:
+      context: .
+      dockerfile: ./docker/client/Dockerfile
+    command: sh -c "./build/install/grpc-kotlin-ping/bin/Client"
+    working_dir: /app
+    environment:
+      <<: *grpc_env
+      GRPC_HOST: server
+      PING_FREQ_MS: 10000
+      USER1: Foo
+      USER2: Bar
+      USER2_FREQ_OFFSET: 2
