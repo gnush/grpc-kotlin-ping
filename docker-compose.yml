@@ -3,24 +3,80 @@ x-common-env: &grpc_env
 
 services:
   server:
-    build:
-      context: .
-      dockerfile: ./docker/server/Dockerfile
-    command: sh -c "./build/install/grpc-kotlin-ping/bin/Server"
-    working_dir: /app
+    image: grpc-ping
+    container_name: grpc-ping-server
     environment:
       <<: *grpc_env
 
-  client:
-    build:
-      context: .
-      dockerfile: ./docker/client/Dockerfile
+  client-1:
+    image: grpc-ping
+    container_name: grpc-ping-client-1
     command: sh -c "./build/install/grpc-kotlin-ping/bin/Client"
     working_dir: /app
     environment:
       <<: *grpc_env
       GRPC_HOST: server
       PING_FREQ_MS: 10000
-      USER1: Foo
-      USER2: Bar
-      USER2_FREQ_OFFSET: 2
+    depends_on:
+      - server
+
+  client-2:
+    image: grpc-ping
+    container_name: grpc-ping-client-2
+    command: sh -c "./build/install/grpc-kotlin-ping/bin/Client"
+    working_dir: /app
+    environment:
+      <<: *grpc_env
+      GRPC_HOST: server
+      PING_FREQ_MS: 7500
+      USERNAME: Bar
+      REFRESH_AFTER: 9
+    depends_on:
+      - server
+
+  grpc-ping-builder:
+    image: grpc-ping
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    restart: "no"
+    command: exit 0
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor
+    container_name: grpc-ping-cadvisor
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:rw
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+
+  prometheus:
+    image: prom/prometheus
+    container_name: grpc-ping-prometheus
+    ports:
+      - "9090:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - cadvisor
+
+  grafana:
+    image: grafana/grafana
+    container_name: grpc-ping-grafana
+    environment:
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+      GF_AUTH_DISABLE_SIGNOUT_MENU: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana.yml:/etc/grafana/provisioning/datasources/datasource.yaml:ro
+    depends_on:
+      - prometheus

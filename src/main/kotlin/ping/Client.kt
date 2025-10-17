@@ -10,26 +10,33 @@ import java.util.concurrent.TimeUnit
 class Client(private val channel: ManagedChannel): Closeable {
     private val stub: PingCoroutineStub = PingCoroutineStub(channel)
 
-    suspend fun freshSession(username: String) = makeCall(
+    suspend fun freshSession(username: String) = getResponse(
         request {
             user = username
             session = Session.FRESH
         }
     )
 
-    suspend fun ping(username: String) = makeCall(
+    suspend fun ping(username: String): PongResponse? = getResponse(
         request {
             user = username
             session = Session.RESUME
         }
     )
 
-    private suspend fun makeCall(request: Request) {
+    private suspend fun getResponse(request: Request): PongResponse? {
         val pre = System.currentTimeMillis()
-        val response = stub.ping(request)
+        val response = makeCall(request)
         val post = System.currentTimeMillis()
 
-        println("${request.user}: ${response.message} #${response.count} ${post-pre} ms")
+        return if (response != null) PongResponse(pong = response, roundTripMillis = post-pre) else null
+    }
+
+    private suspend fun makeCall(request: Request): Pong? = try {
+        stub.ping(request)
+    } catch (e: StatusException) {
+        println("*** Error while making gRPC call (${e.message})")
+        null
     }
 
     override fun close() {
@@ -44,41 +51,27 @@ suspend fun main() {
     val client = Client(channel)
 
     val frequency = System.getenv("PING_FREQ_MS")?.toLong() ?: 500L
-
-    val user1 = System.getenv("USER1") ?: "Foo"
-    val user2 = System.getenv("USER2") ?: "Bar"
-
-    /**
-     * If the client is started first, retry until the server is up
-     */
-    var grpcConnectionEstablished = false
-    do {
-        try {
-            client.freshSession(user1)
-            grpcConnectionEstablished = true
-        } catch (_: StatusException) {
-            println("*** Couldn't establish gRPC connection: Retrying in 5s")
-            Thread.sleep(5000)
-        }
-    } while (!grpcConnectionEstablished)
-
-    client.freshSession(user2)
-
-    /**
-     * Offset for ping frequency of user2
-     * E.g. If set to 2, a ping for user2 will only be performed on each 2nd ping performed for user1
-     */
-    val user2FrequencyOffset = System.getenv("USER2_FREQ_OFFSET")?.toInt() ?: 2
-    var user2FrequencyCounter = user2FrequencyOffset
+    val user = System.getenv("USERNAME") ?: "Foo"
+    val refreshSessionEach = System.getenv("REFRESH_AFTER")?.toLong() ?: 0L
+    var last: Pong? = null
 
     while(true) {
-        client.ping(user1)
-        Thread.sleep(frequency)
+        val response =
+            if(refreshSessionEach != 0L && (last?.count ?: -1) >= refreshSessionEach)
+                client.freshSession(user)
+            else
+                client.ping(user)
 
-        if (--user2FrequencyCounter == 0) {
-            user2FrequencyCounter = user2FrequencyOffset
-            client.ping(user2)
-            Thread.sleep(frequency)
+        if (response != null) {
+            last = response.pong
+            printResponse(user, response)
         }
+
+        Thread.sleep(frequency)
     }
+}
+
+private fun printResponse(user: String, response: PongResponse) {
+    val status = if (response.pong.hasStatus()) "(${response.pong.status})" else ""
+    println("$user: ${response.pong.message} #${response.pong.count} ${response.roundTripMillis} ms\t$status")
 }
