@@ -44,9 +44,9 @@ The application can be configured through setting some environment variables.
 | Server     | gRPC ping server                                                                                                         |
 | Client-1   | gRPC ping client<br>Ping frequency is 10s, otherwise uses the default config                                             |
 | Client-2   | gRPC ping client<br>User set to `Bar`, ping frequency set to 7.5s, initiates a fresh session after 9 successful requests |
-| Cadvisor   | Provides live resources and performance data of the running containers<br>Exposes port 8080 for configuration            |
-| Prometheus | Stores the data provided by Cadvisor as a time series<br>Exposes port 9090 for configuration                             |
-| Grafana    | Used to visualize the collected data from prometheus<br>Exposes port 3000 for configuration                              |
+| Cadvisor   | Provides live resources and performance data of the running containers<br>Exposes port 8080 for usage                    |
+| Prometheus | Stores the data provided by Cadvisor as a time series<br>Exposes port 9090 for usage                                     |
+| Grafana    | Used to visualize the collected data from prometheus<br>Exposes port 3000 for usage                                      |
 
 ### Prerequisites
 - docker
@@ -58,10 +58,13 @@ The application can be configured through setting some environment variables.
 2. Run `docker compose up -d` to start the container setup in detached mode
 3. Run `docker compose logs -f [CONTAINER..]` to view the console output of the specified containers.
 
+### View the docker monitoring
+1. Open http://localhost:3000/d/169cab93-f3d0-4dcb-b2d9-c8e890eb7d13/docker-monitoring to view the docker monitoring set up in Grafana
+
 ### Configuring a Grafana dashboard
 1. When the containers are up and running, open http://localhost:3000 to open Grafana
 2. Go to `Dashboards` → `Import` (Alternatively open http://localhost:3000/dashboard/import directly)
-3. Load the Grafana Dashboard ID 193 used for docker monitoring (https://grafana.com/grafana/dashboards/193-docker-monitoring/)
+3. Load the Grafana Dashboard ID 193 used for docker monitoring (https://grafana.com/grafana/dashboards/193-docker-monitoring/) [This is the same dashboard as the one preconfigured]
 4. Select Prometheus as the datasource
 5. Import
 

@@ -77,6 +77,8 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./grafana.yml:/etc/grafana/provisioning/datasources/datasource.yaml:ro
+      - ./grafana-datasource.yml:/etc/grafana/provisioning/datasources/datasource.yaml:ro
+      - ./grafana-dashboard.yml:/etc/grafana/provisioning/dashboards/dashboard.yml:ro
+      - ./grafana-dashboard.json:/etc/grafana/provisioning/dashboards/dashboard.json:ro
     depends_on:
       - prometheus
