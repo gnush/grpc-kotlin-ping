@@ -66,7 +66,7 @@ To achieve a smaller image size
 
 
 ### View the docker monitoring
-1. Open http://localhost:3000/d/169cab93-f3d0-4dcb-b2d9-c8e890eb7d13/docker-monitoring to view the docker monitoring set up in Grafana
+1. When the containers are up and running, open http://localhost:3000/d/169cab93-f3d0-4dcb-b2d9-c8e890eb7d13/docker-monitoring to view the docker monitoring set up in Grafana
 
 ### Configuring a Grafana dashboard
 1. When the containers are up and running, open http://localhost:3000 to open Grafana
