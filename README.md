@@ -58,6 +58,13 @@ The application can be configured through setting some environment variables.
 2. Run `docker compose up -d` to start the container setup in detached mode
 3. Run `docker compose logs -f [CONTAINER..]` to view the console output of the specified containers.
 
+### Docker image size
+For ease of use the application is build inside the container, resulting in a higher image size compared to an image using the precompiled binaries.
+To achieve a smaller image size
+1. Run `./gradlew installDist` to compile the application
+2. Follow the `Starting the containers` section and additionally supply the `-f docker-compose-bin.yml` argument to the docker compose calls on steps 1 and 2
+
+
 ### View the docker monitoring
 1. Open http://localhost:3000/d/169cab93-f3d0-4dcb-b2d9-c8e890eb7d13/docker-monitoring to view the docker monitoring set up in Grafana
 
