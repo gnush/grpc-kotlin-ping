@@ -64,7 +64,7 @@ The application can be configured through setting some environment variables.
 ### Configuring a Grafana dashboard
 1. When the containers are up and running, open http://localhost:3000 to open Grafana
 2. Go to `Dashboards` → `Import` (Alternatively open http://localhost:3000/dashboard/import directly)
-3. Load the Grafana Dashboard ID 193 used for docker monitoring (https://grafana.com/grafana/dashboards/193-docker-monitoring/) [This is the same dashboard as the one preconfigured]
+3. Load the Grafana Dashboard ID 193 used for docker monitoring (https://grafana.com/grafana/dashboards/193-docker-monitoring/) [This is the same dashboard as the one predefined]
 4. Select Prometheus as the datasource
 5. Import
 
