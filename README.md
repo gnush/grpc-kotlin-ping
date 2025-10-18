@@ -39,6 +39,10 @@ The application can be configured through setting some environment variables.
 
 # Executing via Docker
 ### Container Setup
+The setup includes the gRPC ping application and a docker monitoring.
+For the gRPC setup, there are two clients pinging the same server.
+The docker monitoring is realized via grafana.
+
 | Container  | Description                                                                                                              |
 |------------|--------------------------------------------------------------------------------------------------------------------------|
 | Server     | gRPC ping server                                                                                                         |
@@ -58,12 +62,17 @@ The application can be configured through setting some environment variables.
 2. Run `docker compose up -d` to start the container setup in detached mode
 3. Run `docker compose logs -f [CONTAINER..]` to view the console output of the specified containers.
 
-### Docker image size
-For ease of use the application is build inside the container, resulting in a higher image size compared to an image using the precompiled binaries.
-To achieve a smaller image size
-1. Run `./gradlew installDist` to compile the application
-2. Follow the `Starting the containers` section and additionally supply the `-f docker-compose-bin.yml` argument to the docker compose calls on steps 1 and 2
+#### Drawbacks
+For ease of use, the container setup contains some drawbacks:
+- The gRPC application is build inside the container, resulting in a higher image size compared to an image using the precompiled binaries.
+- The gRPC application is bundled together with the docker monitoring, although they are functionally independent of each other.
+  It would be beneficial to separate them.
 
+#### A better setup
+1. If the standard setup is running, execute `docker compose down` 
+2. Run `./gradlew installDist` to compile the application
+3. Follow the `Starting the containers` section and additionally supply the `-f docker-compose-bin.yml` argument to the docker compose calls on steps 1 and 2
+4. Run `docker compose -f docker-compose-monitoring.yml up -d`
 
 ### View the docker monitoring
 1. When the containers are up and running, open http://localhost:3000/d/169cab93-f3d0-4dcb-b2d9-c8e890eb7d13/docker-monitoring to view the docker monitoring set up in Grafana
